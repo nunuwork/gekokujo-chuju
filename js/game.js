@@ -66,6 +66,34 @@ function drawQuestion(level) {
   return pools[level].pop();
 }
 
+// ===== 音声（ブラウザの読み上げ機能を使用） =====
+function soundOn() {
+  try { return localStorage.getItem("gekokujo-sound") !== "off"; } catch (e) { return true; }
+}
+function renderSoundBtn() {
+  const b = $("sound-btn");
+  if (!b) return;
+  const on = soundOn();
+  b.textContent = on ? "🔊 音声オン" : "🔇 音声オフ";
+  b.setAttribute("aria-pressed", String(on));
+}
+function toggleSound() {
+  const next = soundOn() ? "off" : "on";
+  try { localStorage.setItem("gekokujo-sound", next); } catch (e) { /* 保存できない環境では無視 */ }
+  renderSoundBtn();
+}
+function speak(text) {
+  if (!soundOn() || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ja-JP";
+  const ja = window.speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith("ja"));
+  if (ja) u.voice = ja;
+  u.pitch = 0.5; // 低めの声で武将らしく
+  u.rate = 0.8;  // ゆっくり
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
 function show(screenId) {
   document.querySelectorAll(".screen").forEach((el) => el.classList.add("hidden"));
   $(screenId).classList.remove("hidden");
@@ -191,6 +219,7 @@ function answer(btn, text) {
     fb.className = "feedback ok";
   } else {
     S.mistakes.push(q);
+    speak("むねんじゃ");
     head = `ざんねん… 正解は「${q.a}」`;
     fb.className = "feedback ng";
   }
@@ -316,6 +345,9 @@ function renderTitle() {
 document.addEventListener("DOMContentLoaded", () => {
   $("start-btn").addEventListener("click", startGame);
   $("hint-btn").addEventListener("click", useHint);
+  $("sound-btn").addEventListener("click", toggleSound);
+  renderSoundBtn();
+  if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); // 声の一覧を先に読み込んでおく
   document.querySelectorAll(".restart").forEach((b) => b.addEventListener("click", startGame));
   document.querySelectorAll(".to-title").forEach((b) => b.addEventListener("click", renderTitle));
   // キーボード操作：1〜4で解答、Enterで次へ

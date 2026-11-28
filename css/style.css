@@ -86,6 +86,8 @@ h3 { font-size: 1.15rem; margin: 24px 0 8px; color: var(--sub); }
 .pip { flex: 1; height: 14px; border-radius: 7px; background: var(--line); }
 .pip.on { background: var(--gold); }
 .heir { margin: 4px 0; font-size: 1rem; color: var(--sub); }
+.heir-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sound-btn { font: inherit; font-size: .9rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--sub); cursor: pointer; }
 .heir.has-heir { color: var(--green); font-weight: bold; }
 .road { display: flex; flex-wrap: wrap; gap: 4px; font-size: .9rem; }
 .road span { padding: 1px 8px; border-radius: 4px; background: #efe6d4; color: var(--sub); }

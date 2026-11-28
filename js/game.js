@@ -81,16 +81,41 @@ function toggleSound() {
   const next = soundOn() ? "off" : "on";
   try { localStorage.setItem("gekokujo-sound", next); } catch (e) { /* 保存できない環境では無視 */ }
   renderSoundBtn();
+  if (next === "on") speak("おんせい、オン", true); // 音が出るか確かめられるように
 }
-function speak(text) {
-  if (!soundOn() || !("speechSynthesis" in window)) return;
+// 男性の声があれば優先して使う
+const VOICE_ORDER = ["Hattori", "Otoya", "Ichiro", "Keita", "Kyoko", "O-Ren", "Haruka", "Ayumi", "Nanami"];
+function pickVoice() {
+  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang && v.lang.replace("_", "-").startsWith("ja"));
+  for (const name of VOICE_ORDER) {
+    const v = voices.find((x) => x.name.includes(name));
+    if (v) return v;
+  }
+  return voices[0] || null;
+}
+let lastUtterance = null; // 再生中に消されないよう保持しておく
+function speak(text, force) {
+  if ((!force && !soundOn()) || !("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "ja-JP";
-  const ja = window.speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith("ja"));
-  if (ja) u.voice = ja;
-  u.pitch = 0.5; // 低めの声で武将らしく
-  u.rate = 0.8;  // ゆっくり
-  window.speechSynthesis.cancel();
+  const v = pickVoice();
+  if (v) u.voice = v;
+  u.pitch = 0.6; // 低めの声で武将らしく
+  u.rate = 0.85; // ゆっくり
+  u.volume = 1;
+  lastUtterance = u;
+  if (synth.speaking || synth.pending) synth.cancel();
+  synth.resume(); // 一時停止状態で止まっているブラウザ対策
+  synth.speak(u);
+}
+// スマホでは最初の操作のときに読み上げを準備しておく必要がある
+let speechUnlocked = false;
+function unlockSpeech() {
+  if (speechUnlocked || !("speechSynthesis" in window)) return;
+  speechUnlocked = true;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
   window.speechSynthesis.speak(u);
 }
 
@@ -318,18 +343,19 @@ function gameOver(traitor) {
   saveBest(S.stage);
   $("over-img").src = traitor ? "img/betrayal.svg" : rankImg(S.stage);
   $("over-title").textContent = traitor ? `${traitor} の謀反により討ち死に…` : "討ち死に…";
-  $("over-body").textContent = `最終身分：${RANKS[S.stage].name}（偏差値${RANKS[S.stage].dev}）／正解数 ${S.totalCorrect}問`;
+  $("over-body").textContent = `最終身分：${RANKS[S.stage].name}（目安偏差値${RANKS[S.stage].dev}）／正解数 ${S.totalCorrect}問`;
   renderReview("over-review");
   show("over");
 }
 
 function gameClear() {
-  $("clear-body").textContent = `農民から身を起こし、ついに天下統一！（偏差値${GOAL.dev}）\n正解数 ${S.totalCorrect}問／まちがい ${S.mistakes.length}問`;
+  $("clear-body").textContent = `農民から身を起こし、ついに天下統一！（目安偏差値${GOAL.dev}）\n正解数 ${S.totalCorrect}問／まちがい ${S.mistakes.length}問`;
   renderReview("clear-review");
   show("clear");
 }
 
 function startGame() {
+  unlockSpeech();
   S = newState();
   Object.keys(pools).forEach((k) => delete pools[k]);
   showEvent("出陣", "農民からの出発", RANKS[0].msg + `\n${CLEAR_COUNT}問正解するごとに身分が上がる。`, "はじめる", nextTurn, "promote", rankImg(0));
@@ -347,7 +373,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $("hint-btn").addEventListener("click", useHint);
   $("sound-btn").addEventListener("click", toggleSound);
   renderSoundBtn();
-  if ("speechSynthesis" in window) window.speechSynthesis.getVoices(); // 声の一覧を先に読み込んでおく
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices(); // 声の一覧を先に読み込んでおく
+    window.speechSynthesis.addEventListener?.("voiceschanged", () => window.speechSynthesis.getVoices());
+  }
   document.querySelectorAll(".restart").forEach((b) => b.addEventListener("click", startGame));
   document.querySelectorAll(".to-title").forEach((b) => b.addEventListener("click", renderTitle));
   // キーボード操作：1〜4で解答、Enterで次へ

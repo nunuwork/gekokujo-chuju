@@ -10,6 +10,7 @@
   <main class="wrap">
     <!-- タイトル -->
     <section id="title" class="screen">
+      <img class="hero" src="img/rank8.svg" alt="天下統一のイラスト">
       <p class="sub">中学受験 社会（地理・歴史・公民）</p>
       <h1>下剋上！<br>中受一問一答</h1>
       <p class="lead">時は戦国。農民の身から、学問ひとつで天下統一をめざせ！</p>
@@ -25,6 +26,7 @@
 
     <!-- イベント（出世・謀反・後継など） -->
     <section id="event" class="screen event hidden">
+      <img id="ev-img" class="ev-img" src="img/rank0.svg" alt="">
       <p id="ev-tag" class="ev-tag"></p>
       <h2 id="ev-title"></h2>
       <p id="ev-body" class="ev-body"></p>
@@ -34,12 +36,17 @@
     <!-- 問題 -->
     <section id="play" class="screen hidden">
       <header class="status">
+        <div class="rank-top">
+          <img id="rank-img" class="rank-img" src="img/rank0.svg" alt="">
+          <div class="rank-info">
         <div class="rank-row">
           <span id="rank-name" class="rank-name"></span>
           <span id="rank-dev" class="rank-dev"></span>
           <span id="next-rank" class="next-rank"></span>
         </div>
         <div id="pips" class="pips" aria-label="出世まであと何問"></div>
+          </div>
+        </div>
         <p id="heir" class="heir"></p>
         <div id="road" class="road"></div>
       </header>
@@ -53,6 +60,7 @@
 
     <!-- ゲームオーバー -->
     <section id="over" class="screen hidden">
+      <img id="over-img" class="ev-img sad" src="img/rank0.svg" alt="">
       <p class="ev-tag">無念</p>
       <h2 id="over-title"></h2>
       <p id="over-body"></p>
@@ -66,6 +74,7 @@
 
     <!-- クリア -->
     <section id="clear" class="screen hidden">
+      <img class="ev-img" src="img/rank8.svg" alt="天下統一のイラスト">
       <p class="ev-tag">天下統一</p>
       <h2>天下人となった！</h2>
       <p id="clear-body" class="ev-body"></p>

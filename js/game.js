@@ -77,8 +77,12 @@ function saveBest(stage) {
 function rankNameOf(stage) { return stage >= RANKS.length ? GOAL.name : RANKS[stage].name; }
 
 // ===== 画面描画 =====
+const rankImg = (stage) => `img/rank${stage}.svg`;
+
 function renderStatus() {
   const r = RANKS[S.stage];
+  $("rank-img").src = rankImg(S.stage);
+  $("rank-img").alt = `${r.name}のイラスト`;
   $("rank-name").textContent = r.name;
   $("rank-dev").textContent = `偏差値 ${r.dev}`;
   const next = S.stage + 1 < RANKS.length ? RANKS[S.stage + 1].name : "天下統一";
@@ -137,7 +141,7 @@ function nextTurn() {
     const level = Math.min(Math.max(...r.levels) + 1, 4);
     showEvent("謀反", `家臣・${S.betrayal} が裏切った！`,
       "むずかしい問題に正解して謀反をしずめよ！\nまちがえると討ち死に（後継がいればやり直し）。",
-      "迎え撃つ！", () => askQuestion(level), "betrayal");
+      "迎え撃つ！", () => askQuestion(level), "betrayal", "img/betrayal.svg");
     return;
   }
   S.lastBetrayal = false;
@@ -198,7 +202,7 @@ function afterWrong() {
     const why = traitor ? `${traitor} の謀反にやぶれ、討ち死に…。` : "戦に敗れ、討ち死に…。";
     showEvent("家督相続", why,
       `しかし後継の${S.heirName}が家督を継いだ！\n身分と手がらはそのまま。やり直し 残り${S.lives}回。`,
-      "再起する！", nextTurn, "heir");
+      "再起する！", nextTurn, "heir", "img/heir.svg");
     return;
   }
   gameOver(traitor);
@@ -213,17 +217,19 @@ function promote() {
   showEvent("出世", `「${r.name}」に出世！`, `${r.msg}\n問題のレベル：偏差値${r.dev}`, "進む", () => {
     if (!S.heirName && S.stage >= HEIR_SURE) return heirBorn(nextTurn);
     nextTurn();
-  }, "promote");
+  }, "promote", rankImg(S.stage));
 }
 
 function heirBorn(then) {
   S.heirName = pick(HEIR_NAMES);
   S.lives = HEIR_LIVES;
   showEvent("慶事", `後継の「${S.heirName}」が生まれた！`,
-    `これからは、まちがえても${HEIR_LIVES}回までやり直せる。`, "めでたい！", then, "heir");
+    `これからは、まちがえても${HEIR_LIVES}回までやり直せる。`, "めでたい！", then, "heir", "img/heir.svg");
 }
 
-function showEvent(tag, title, body, btnText, then, kind) {
+function showEvent(tag, title, body, btnText, then, kind, img) {
+  $("ev-img").src = img || "img/rank0.svg";
+  $("ev-img").alt = title;
   $("ev-tag").textContent = tag;
   $("ev-title").textContent = title;
   $("ev-body").textContent = body;
@@ -258,6 +264,7 @@ function renderReview(listId) {
 
 function gameOver(traitor) {
   saveBest(S.stage);
+  $("over-img").src = traitor ? "img/betrayal.svg" : rankImg(S.stage);
   $("over-title").textContent = traitor ? `${traitor} の謀反により討ち死に…` : "討ち死に…";
   $("over-body").textContent = `最終身分：${RANKS[S.stage].name}（偏差値${RANKS[S.stage].dev}）／正解数 ${S.totalCorrect}問`;
   renderReview("over-review");
@@ -273,7 +280,7 @@ function gameClear() {
 function startGame() {
   S = newState();
   Object.keys(pools).forEach((k) => delete pools[k]);
-  showEvent("出陣", "農民からの出発", RANKS[0].msg + `\n${CLEAR_COUNT}問正解するごとに身分が上がる。`, "はじめる", nextTurn, "promote");
+  showEvent("出陣", "農民からの出発", RANKS[0].msg + `\n${CLEAR_COUNT}問正解するごとに身分が上がる。`, "はじめる", nextTurn, "promote", rankImg(0));
 }
 
 function renderTitle() {

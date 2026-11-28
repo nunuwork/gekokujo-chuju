@@ -52,3 +52,9 @@ js/game.js        ゲームの仕組み
 - `c`：分野（地理・歴史・公民）
 
 ランクアップに必要な問題数や謀反・後継の確率は、`js/game.js` の先頭で変更できます。
+
+## イラスト
+
+`img/` に身分ごとのオリジナルイラスト（SVG）があります。
+`rank0.svg`（農民）〜`rank8.svg`（天下統一）、`betrayal.svg`（謀反）、`heir.svg`（後継誕生）。
+`tools/make_images.py` を実行すると作り直せます（`python3 tools/make_images.py`）。

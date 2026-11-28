@@ -84,7 +84,7 @@ function renderStatus() {
   $("rank-img").src = rankImg(S.stage);
   $("rank-img").alt = `${r.name}のイラスト`;
   $("rank-name").textContent = r.name;
-  $("rank-dev").textContent = `偏差値 ${r.dev}`;
+  $("rank-dev").textContent = `目安偏差値 ${r.dev}`;
   const next = S.stage + 1 < RANKS.length ? RANKS[S.stage + 1].name : "天下統一";
   $("next-rank").textContent = `次は「${next}」`;
   const pips = $("pips");
@@ -113,7 +113,7 @@ function askQuestion(level) {
   const q = drawQuestion(level);
   S.current = q;
   S.answered = false;
-  $("q-meta").textContent = `【${q.c}】 難易度：偏差値${LEVEL_DEV[q.l]}`;
+  $("q-meta").textContent = `【${q.c}】 難易度：目安偏差値${LEVEL_DEV[q.l]}`;
   $("q-text").textContent = q.q;
   $("banner").className = S.betrayal ? "banner betrayal" : "banner hidden";
   $("banner").textContent = S.betrayal ? `謀反！ ${S.betrayal} を討て！（むずかしい問題）` : "";
@@ -214,7 +214,7 @@ function promote() {
   saveBest(S.stage);
   if (S.stage >= RANKS.length) return gameClear();
   const r = RANKS[S.stage];
-  showEvent("出世", `「${r.name}」に出世！`, `${r.msg}\n問題のレベル：偏差値${r.dev}`, "進む", () => {
+  showEvent("出世", `「${r.name}」に出世！`, `${r.msg}\n問題のレベル：目安偏差値${r.dev}`, "進む", () => {
     if (!S.heirName && S.stage >= HEIR_SURE) return heirBorn(nextTurn);
     nextTurn();
   }, "promote", rankImg(S.stage));

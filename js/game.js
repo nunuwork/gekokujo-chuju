@@ -1,5 +1,6 @@
 // ===== 設定 =====
 const CLEAR_COUNT = 10; // 何問正解でランクアップするか
+const HINTS_PER_RANK = 3; // 身分ごとに使えるヒントの回数
 
 // 身分（ランク）。levels = 出題レベル
 const RANKS = [
@@ -41,6 +42,8 @@ function newState() {
     mistakes: [],
     totalCorrect: 0,
     answered: false,
+    hintsLeft: HINTS_PER_RANK,
+    hintUsed: false,
   };
 }
 
@@ -129,8 +132,26 @@ function askQuestion(level) {
   });
   $("feedback").className = "feedback hidden";
   $("next-btn").classList.add("hidden");
+  S.hintUsed = false;
+  renderHint();
   renderStatus();
   show("play");
+}
+
+function renderHint() {
+  const b = $("hint-btn");
+  b.textContent = `ヒント（のこり${S.hintsLeft}回）`;
+  b.disabled = S.answered || S.hintUsed || S.hintsLeft <= 0;
+}
+
+// ヒント：まちがいの選択肢を2つ消す
+function useHint() {
+  if (S.answered || S.hintUsed || S.hintsLeft <= 0) return;
+  S.hintUsed = true;
+  S.hintsLeft--;
+  const wrong = shuffle([...document.querySelectorAll(".choice")].filter((b) => b.textContent.slice(1) !== S.current.a));
+  wrong.slice(0, 2).forEach((b) => { b.disabled = true; b.classList.add("eliminated"); });
+  renderHint();
 }
 
 function nextTurn() {
@@ -159,6 +180,7 @@ function answer(btn, text) {
     if (b.textContent.slice(1) === q.a) b.classList.add("correct");
   });
   if (!ok) btn.classList.add("wrong");
+  renderHint();
 
   const fb = $("feedback");
   let head;
@@ -211,6 +233,7 @@ function afterWrong() {
 function promote() {
   S.stage++;
   S.progress = 0;
+  S.hintsLeft = HINTS_PER_RANK;
   saveBest(S.stage);
   if (S.stage >= RANKS.length) return gameClear();
   const r = RANKS[S.stage];
@@ -292,11 +315,13 @@ function renderTitle() {
 // ===== 起動 =====
 document.addEventListener("DOMContentLoaded", () => {
   $("start-btn").addEventListener("click", startGame);
+  $("hint-btn").addEventListener("click", useHint);
   document.querySelectorAll(".restart").forEach((b) => b.addEventListener("click", startGame));
   document.querySelectorAll(".to-title").forEach((b) => b.addEventListener("click", renderTitle));
   // キーボード操作：1〜4で解答、Enterで次へ
   document.addEventListener("keydown", (ev) => {
     if ($("play").classList.contains("hidden")) return;
+    if (!S.answered && (ev.key === "h" || ev.key === "H")) useHint();
     if (!S.answered && ["1", "2", "3", "4"].includes(ev.key)) {
       const b = document.querySelectorAll(".choice")[Number(ev.key) - 1];
       if (b) b.click();

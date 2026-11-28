@@ -133,6 +133,9 @@ h3 { font-size: 1.15rem; margin: 24px 0 8px; color: var(--sub); }
 .feedback.ng { background: #fbe3e1; color: var(--red); }
 .feedback.ok p, .feedback.ng p { color: var(--ink); }
 #next-btn { width: 100%; }
+.hint-btn { margin-top: 12px; background: #fff7e0; border-color: var(--gold); color: #7a5a14; font-weight: bold; }
+.hint-btn:disabled { opacity: .45; cursor: default; }
+.choice.eliminated { opacity: .3; text-decoration: line-through; }
 
 /* 復習 */
 .review { padding-left: 1.2em; }
